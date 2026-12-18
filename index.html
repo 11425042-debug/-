@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旬味鮨 Shunmi Sushi | 匠心手握，四季旬味</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：Noto Serif TC (襯線體) 與 Noto Sans TC (無襯線體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        // 自訂 Tailwind 主題色彩與字體
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        washi: '#F9F7F2',       // 和紙米白
+                        sumi: '#2B2B2B',        // 深炭灰文字
+                        indigoJp: '#1E3A5F',    // 日式深藍/靛藍
+                        vermilion: '#C0392B',   // 朱紅色
+                        mutedSand: '#E8E4DA',   // 淡雅分隔線/背景色
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 和風細緻背景紋理 */
+        body {
+            background-color: #F9F7F2;
+            color: #2B2B2B;
+            background-image: radial-gradient(#e0dbd0 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+        }
+
+        /* 卡片進場動畫 */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 直書文字樣式 (用於和風裝飾) */
+        .writing-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+        }
+
+        /* 印章效果 */
+        .jp-stamp {
+            border: 1.5px solid #C0392B;
+            color: #C0392B;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif TC', serif;
+            line-height: 1;
+            border-radius: 2px;
+        }
+
+        /* 隱藏滾動條但保持功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-indigoJp selection:text-washi">
+
+    <!-- 1. 頂部導覽列 -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-washi/90 backdrop-blur-md border-b border-mutedSand">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <!-- 店名 Logo -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <span class="jp-stamp w-8 h-8 text-xs font-bold tracking-tighter group-hover:bg-vermilion group-hover:text-washi transition-colors">
+                    旬味
+                </span>
+                <div class="flex flex-col">
+                    <span class="font-serif text-xl font-bold tracking-widest text-indigoJp">旬味鮨</span>
+                    <span class="text-[10px] tracking-[0.25em] text-sumi/60 uppercase">Shunmi Sushi</span>
+                </div>
+            </a>
+
+            <!-- 桌面版導覽連結 -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-widest text-sumi/80">
+                <a href="#menu" class="hover:text-indigoJp transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-vermilion hover:after:w-full after:transition-all">精選菜單</a>
+                <a href="#knowledge" class="hover:text-indigoJp transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-vermilion hover:after:w-full after:transition-all">壽司小知識</a>
+                <a href="#info" class="hover:text-indigoJp transition-colors py-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-vermilion hover:after:w-full after:transition-all">店鋪資訊</a>
+            </nav>
+
+            <!-- 手機版選單按鈕 -->
+            <button id="mobile-menu-btn" aria-label="開啟選單" class="md:hidden p-2 text-indigoJp focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-washi border-b border-mutedSand px-6 py-4 space-y-3 text-center">
+            <a href="#menu" class="block py-2 text-sm tracking-widest hover:text-vermilion mobile-link">精選菜單</a>
+            <a href="#knowledge" class="block py-2 text-sm tracking-widest hover:text-vermilion mobile-link">壽司小知識</a>
+            <a href="#info" class="block py-2 text-sm tracking-widest hover:text-vermilion mobile-link">店鋪資訊</a>
+        </div>
+    </header>
+
+    <!-- 2. 主視覺 (Hero Section) -->
+    <section id="hero" class="relative pt-32 pb-20 md:pt-44 md:pb-28 px-4 overflow-hidden">
+        <!-- 裝飾性背景圓弧 (象徵日式山水/盤飾) -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] md:w-[680px] md:h-[680px] rounded-full border border-indigoJp/10 pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] md:w-[500px] md:h-[500px] rounded-full bg-gradient-to-b from-white/70 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-5xl mx-auto relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
+            <!-- 左側文案 -->
+            <div class="text-center md:text-left md:w-3/5 space-y-6">
+                <div class="inline-flex items-center gap-2 text-xs tracking-[0.3em] text-vermilion font-medium">
+                    <span class="w-6 h-[1px] bg-vermilion"></span>
+                    <span>江戶前板前料理</span>
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-indigoJp leading-tight tracking-wider">
+                    匠心手握，<br class="hidden sm:inline">四季旬味
+                </h1>
+                <p class="text-sm sm:text-base text-sumi/75 leading-relaxed max-w-md mx-auto md:mx-0">
+                    每日清晨嚴選產地直送漁獲，搭配赤醋與新米炊煮的溫熱舍利。在一方白檜木吧台前，為您呈獻時間與技藝交織的純粹之味。
+                </p>
+                <div class="pt-4 flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+                    <a href="#menu" class="px-8 py-3.5 bg-indigoJp text-washi text-sm tracking-[0.2em] rounded-sm hover:bg-indigoJp/90 transition-all shadow-sm hover:shadow-md">
+                        瀏覽菜單
+                    </a>
+                    <a href="#info" class="px-8 py-3.5 border border-indigoJp/30 text-indigoJp text-sm tracking-[0.2em] rounded-sm hover:border-vermilion hover:text-vermilion transition-all">
+                        預約席位
+                    </a>
+                </div>
+            </div>
+
+            <!-- 右側日式簡約幾何視覺 + 直書裝飾 -->
+            <div class="relative flex items-center justify-center md:w-2/5">
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white shadow-sm border border-mutedSand flex items-center justify-center">
+                    <!-- 裝飾性紅日 -->
+                    <div class="absolute top-6 right-8 w-10 h-10 rounded-full bg-vermilion/90"></div>
+                    <!-- 簡約壽司盤 SVG 插畫 -->
+                    <svg class="w-44 h-44 text-indigoJp" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 黑陶板 -->
+                        <rect x="25" y="128" width="150" height="14" rx="3" fill="#2B2B2B"/>
+                        <rect x="35" y="142" width="16" height="8" rx="1" fill="#1A1A1A"/>
+                        <rect x="149" y="142" width="16" height="8" rx="1" fill="#1A1A1A"/>
+                        <!-- 握壽司 1 (鮪魚) -->
+                        <path d="M48 112 C48 98, 96 98, 96 112 L96 126 C96 128, 48 128, 48 126 Z" fill="#F4F1EA" stroke="#DCD6C8" stroke-width="1.5"/>
+                        <path d="M40 108 C42 90, 98 84, 106 104 C108 110, 98 116, 92 114 C80 110, 56 110, 44 114 C38 116, 38 112, 40 108 Z" fill="#C0392B"/>
+                        <path d="M54 96 C66 93, 80 93, 90 96" stroke="#E88B80" stroke-width="2" stroke-linecap="round"/>
+                        <!-- 握壽司 2 (鮭魚) -->
+                        <path d="M114 114 C114 102, 156 102, 156 114 L156 126 C156 128, 114 128, 114 126 Z" fill="#F4F1EA" stroke="#DCD6C8" stroke-width="1.5"/>
+                        <path d="M108 110 C110 94, 158 88, 164 106 C166 112, 158 116, 152 114 C140 110, 122 110, 112 114 Z" fill="#E67E22"/>
+                        <path d="M120 98 L128 110 M134 95 L142 108 M148 96 L154 106" stroke="#FDEBD0" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <!-- 直書標語 -->
+                <div class="hidden sm:flex writing-vertical absolute -right-4 top-4 text-xs tracking-[0.4em] text-sumi/50 font-serif select-none">
+                    一期一會・旬之極味
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 互動式分類菜單 -->
+    <section id="menu" class="py-20 px-4 bg-white/50 border-y border-mutedSand">
+        <div class="max-w-6xl mx-auto">
+            <!-- 區塊標題 -->
+            <div class="text-center mb-12 space-y-3">
+                <p class="text-xs tracking-[0.35em] text-vermilion font-medium uppercase">Oshinagaki / 御品書</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-indigoJp tracking-widest">精選菜單</h2>
+                <div class="w-12 h-[1.5px] bg-indigoJp/30 mx-auto mt-4"></div>
+            </div>
+
+            <!-- 分類篩選按鈕 -->
+            <div id="filter-container" class="flex items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-4 mb-10">
+                <button data-category="all" class="filter-btn active whitespace-nowrap px-5 py-2.5 text-sm tracking-wider rounded-sm border transition-all duration-300 bg-indigoJp text-washi border-indigoJp shadow-sm">
+                    全部
+                </button>
+                <button data-category="nigiri" class="filter-btn whitespace-nowrap px-5 py-2.5 text-sm tracking-wider rounded-sm border border-mutedSand bg-washi text-sumi/80 hover:border-indigoJp hover:text-indigoJp transition-all duration-300">
+                    握壽司 (Nigiri)
+                </button>
+                <button data-category="gunkan" class="filter-btn whitespace-nowrap px-5 py-2.5 text-sm tracking-wider rounded-sm border border-mutedSand bg-washi text-sumi/80 hover:border-indigoJp hover:text-indigoJp transition-all duration-300">
+                    軍艦捲 (Gunkan)
+                </button>
+                <button data-category="aburi" class="filter-btn whitespace-nowrap px-5 py-2.5 text-sm tracking-wider rounded-sm border border-mutedSand bg-washi text-sumi/80 hover:border-indigoJp hover:text-indigoJp transition-all duration-300">
+                    炙燒系列 (Aburi)
+                </button>
+                <button data-category="maki" class="filter-btn whitespace-nowrap px-5 py-2.5 text-sm tracking-wider rounded-sm border border-mutedSand bg-washi text-sumi/80 hover:border-indigoJp hover:text-indigoJp transition-all duration-300">
+                    細捲/手捲 (Maki)
+                </button>
+            </div>
+
+            <!-- 菜單卡片網格 -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- 由 JavaScript 動態渲染 12+ 道壽司 -->
+            </div>
+            
+            <p class="text-center text-xs text-sumi/50 mt-10 tracking-wider">
+                * 所有價格均以新台幣 (TWD) 計價，內用另收 10% 服務費。點擊任一品項可查看產地與職人建議吃法。
+            </p>
+        </div>
+    </section>
+
+    <!-- 4. 壽司小知識區塊 -->
+    <section id="knowledge" class="py-24 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-14 space-y-3">
+                <p class="text-xs tracking-[0.35em] text-vermilion font-medium uppercase">Sushi Etiquette</p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-indigoJp tracking-widest">壽司小知識</h2>
+                <div class="w-12 h-[1.5px] bg-indigoJp/30 mx-auto mt-4"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 卡片 1 -->
+                <article class="bg-white border border-mutedSand p-8 rounded-sm shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="font-serif text-5xl font-bold text-indigoJp/10 absolute top-4 right-5 select-none">壹</div>
+                    <div class="w-12 h-12 rounded-full bg-washi border border-mutedSand flex items-center justify-center text-2xl mb-6">
+                        🥢
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-indigoJp mb-4 tracking-wider">品嚐順序建議</h3>
+                    <p class="text-sm text-sumi/75 leading-relaxed">
+                        建議從風味清爽的<strong class="text-sumi font-medium">白身魚</strong>（如比目魚、鯛魚）開始，接著品嚐<strong class="text-sumi font-medium">赤身與中脂魚類</strong>、貝類，再進入濃郁的<strong class="text-sumi font-medium">大腹、海膽與炙燒系列</strong>，最後以<strong class="text-sumi font-medium">玉子燒或細捲</strong>作為收尾，讓味蕾循序漸進感受層次變化。
+                    </p>
+                </article>
+
+                <!-- 卡片 2 -->
+                <article class="bg-white border border-mutedSand p-8 rounded-sm shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="font-serif text-5xl font-bold text-indigoJp/10 absolute top-4 right-5 select-none">貳</div>
+                    <div class="w-12 h-12 rounded-full bg-washi border border-mutedSand flex items-center justify-center text-2xl mb-6">
+                        🍶
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-indigoJp mb-4 tracking-wider">正確沾醬方式</h3>
+                    <p class="text-sm text-sumi/75 leading-relaxed">
+                        握壽司應將<strong class="text-sumi font-medium">魚料朝下</strong>輕點醬油，切勿將醋飯直接浸泡，以免飯粒鬆散並吸收過多鹹味。軍艦捲則建議取一片<strong class="text-sumi font-medium">醃薑片</strong>沾取醬油後輕刷於食材表面。師傅已刷過煮切醬油的品項直接入口即可。
+                    </p>
+                </article>
+
+                <!-- 卡片 3 -->
+                <article class="bg-white border border-mutedSand p-8 rounded-sm shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="font-serif text-5xl font-bold text-indigoJp/10 absolute top-4 right-5 select-none">參</div>
+                    <div class="w-12 h-12 rounded-full bg-washi border border-mutedSand flex items-center justify-center text-2xl mb-6">
+                        🍚
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-indigoJp mb-4 tracking-wider">醋飯溫度哲學</h3>
+                    <p class="text-sm text-sumi/75 leading-relaxed">
+                        完美的舍利（醋飯）溫度應接近<strong class="text-sumi font-medium">人體體溫約 36°C</strong>。溫熱的飯粒能瞬間融化魚肉表面細緻的油脂，使香氣在口中迸發。板前上桌後建議在<strong class="text-sumi font-medium"> 30 秒內</strong>享用，品味魚料與醋飯交融的黃金瞬間。
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 頁尾店鋪資訊 -->
+    <footer id="info" class="bg-indigoJp text-washi pt-16 pb-10 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 pb-12 border-b border-washi/15">
+                <!-- 品牌介紹 -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="border border-vermilion bg-vermilion text-washi w-8 h-8 flex items-center justify-center font-serif text-xs font-bold rounded-sm">旬味</span>
+                        <div>
+                            <h3 class="font-serif text-xl font-bold tracking-widest">旬味鮨</h3>
+                            <p class="text-[10px] tracking-[0.25em] text-washi/60 uppercase">Shunmi Sushi</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-washi/70 leading-relaxed">
+                        以四季旬味為軸，揉合傳統江戶前手法與現代美學，邀您放慢腳步，細細品味來自海洋的季節禮讚。
+                    </p>
+                </div>
+
+                <!-- 營業時間 -->
+                <div class="space-y-3">
+                    <h4 class="font-serif text-base font-bold tracking-widest text-washi border-l-2 border-vermilion pl-3">營業時間</h4>
+                    <div class="text-sm text-washi/75 space-y-1.5 pt-1">
+                        <p>午餐時段：11:30 - 14:30（最後點餐 13:45）</p>
+                        <p>晚餐時段：17:30 - 21:30（最後點餐 20:30）</p>
+                        <p class="text-vermilion/90 font-medium pt-1">公休日：每週一公休（國定假日另行公告）</p>
+                    </div>
+                </div>
+
+                <!-- 聯絡與地址 -->
+                <div class="space-y-3">
+                    <h4 class="font-serif text-base font-bold tracking-widest text-washi border-l-2 border-vermilion pl-3">店鋪資訊</h4>
+                    <div class="text-sm text-washi/75 space-y-1.5 pt-1">
+                        <p>地址：台北市大安區仁愛路四段 128 巷 15 號 1 樓</p>
+                        <p>預約電話：<a href="tel:0227789012" class="hover:text-white underline underline-offset-4">02-2778-9012</a></p>
+                        <p>交通方式：捷運忠孝敦化站 6 號出口步行約 5 分鐘</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-washi/50 tracking-wider">
+                <p>&copy; 2026 旬味鮨 Shunmi Sushi. All Rights Reserved.</p>
+                <p>板前採完全預約制，歡迎致電洽詢</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 詳情彈窗 (Modal) -->
+    <div id="sushi-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sumi/60 backdrop-blur-sm opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true">
+        <div id="modal-panel" class="bg-washi w-full max-w-lg rounded-sm shadow-2xl border border-mutedSand overflow-hidden transform scale-95 transition-transform duration-300 relative">
+            <!-- 關閉按鈕 -->
+            <button id="close-modal" aria-label="關閉視窗" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/80 hover:bg-vermilion hover:text-washi text-sumi flex items-center justify-center transition-colors border border-mutedSand">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <!-- 頂部視覺展示區 -->
+            <div class="bg-white py-10 px-6 flex flex-col items-center justify-center border-b border-mutedSand relative">
+                <div id="modal-tags" class="absolute top-4 left-4 flex flex-wrap gap-1.5"></div>
+                <div id="modal-emoji" class="text-7xl drop-shadow-sm mb-2">🍣</div>
+                <p id="modal-jp" class="text-xs tracking-[0.25em] text-sumi/50 font-medium"></p>
+            </div>
+
+            <!-- 內容詳情區 -->
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="flex items-baseline justify-between border-b border-mutedSand pb-4">
+                    <h3 id="modal-title" class="font-serif text-2xl font-bold text-indigoJp tracking-wider"></h3>
+                    <span id="modal-price" class="font-serif text-xl font-bold text-vermilion"></span>
+                </div>
+
+                <p id="modal-desc" class="text-sm text-sumi/80 leading-relaxed"></p>
+
+                <!-- 詳細資訊表格 -->
+                <div class="bg-white border border-mutedSand rounded-sm p-4 space-y-3 text-sm">
+                    <div class="flex items-start gap-3">
+                        <span class="text-xs font-medium tracking-widest text-indigoJp bg-washi px-2 py-1 rounded-sm shrink-0 w-20 text-center">產地</span>
+                        <span id="modal-origin" class="text-sumi/80 leading-snug pt-0.5"></span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-xs font-medium tracking-widest text-indigoJp bg-washi px-2 py-1 rounded-sm shrink-0 w-20 text-center">建議吃法</span>
+                        <span id="modal-sauce" class="text-sumi/80 leading-snug pt-0.5"></span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="text-xs font-medium tracking-widest text-indigoJp bg-washi px-2 py-1 rounded-sm shrink-0 w-20 text-center">口感層次</span>
+                        <span id="modal-texture" class="text-sumi/80 leading-snug pt-0.5"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // 1. 壽司菜單完整資料（12 道經典品項）
+        const sushiMenu = [
+            {
+                id: 1,
+                name: '黑鮪魚大腹',
+                jpName: '大トロ / Otoro',
+                category: 'nigiri',
+                categoryLabel: '握壽司',
+                price: 260,
+                emoji: '🍣',
+                bgTone: 'from-rose-50 to-white',
+                shortDesc: '油花如雪花般均勻分布，入口即化的極致奢華。',
+                tags: ['人氣推薦', '季節限定'],
+                origin: '日本長崎・壹岐島一本釣藍鰭黑鮪',
+                sauce: '師傅已刷上熟成煮切醬油，直接品嚐即可，感受油脂與溫熱赤醋飯的融合。',
+                texture: '前段綿密如奶油般化開，中段散發濃郁魚脂甘甜，尾韻微帶清爽酸度。'
+            },
+            {
+                id: 2,
+                name: '挪威鮭魚肚',
+                jpName: 'サーモンハラス / Salmon Belly',
+                category: 'nigiri',
+                categoryLabel: '握壽司',
+                price: 110,
+                emoji: '🐟',
+                bgTone: 'from-orange-50 to-white',
+                shortDesc: '嚴選厚切腹肉部位，油脂豐潤且肉質鮮嫩滑順。',
+                tags: ['人氣推薦'],
+                origin: '挪威北大西洋冰冷海域空運直送',
+                sauce: '輕點微量淡口醬油，搭配少許現磨靜岡本山葵提鮮。',
+                texture: '彈嫩中帶有豐富的油脂滑順感，咀嚼後滿口清甜。'
+            },
+            {
+                id: 3,
+                name: '北海道干貝',
+                jpName: '帆立 / Hotate',
+                category: 'nigiri',
+                categoryLabel: '握壽司',
+                price: 150,
+                emoji: '🐚',
+                bgTone: 'from-amber-50 to-white',
+                shortDesc: '生食級特大貝柱，鮮甜脆嫩，點綴一抹柚子皮。',
+                tags: ['季節限定'],
+                origin: '日本北海道オホーツク海（鄂霍次克海）',
+                sauce: '建議佐少許沖繩雪鹽與現擠酸橘汁，完美引出貝類本身的甘甜。',
+                texture: '厚實軟嫩且帶有細緻纖維感，入口清香爽口。'
+            },
+            {
+                id: 4,
+                name: '比目魚鰭邊',
+                jpName: '縁側 / Engawa',
+                category: 'nigiri',
+                categoryLabel: '握壽司',
+                price: 130,
+                emoji: '🐠',
+                bgTone: 'from-slate-50 to-white',
+                shortDesc: '活動量最大的部位，兼具脆彈口感與迷人香氣。',
+                tags: ['人氣推薦'],
+                origin: '日本九州・大分縣海域',
+                sauce: '搭配特製水果醋或輕沾醬油與萬能蔥花。',
+                texture: '脆口彈牙，越嚼越能釋放出高雅清澈的油脂甜味。'
+            },
+            {
+                id: 5,
+                name: '北海道赤海膽軍艦',
+                jpName: 'バフンウニ / Uni Gunkan',
+                category: 'gunkan',
+                categoryLabel: '軍艦捲',
+                price: 280,
+                emoji: '🧡',
+                bgTone: 'from-amber-100/70 to-white',
+                shortDesc: '濃郁甘甜的馬糞海膽，宛如大海的精華在舌尖融化。',
+                tags: ['季節限定', '人氣推薦'],
+                origin: '日本北海道禮文島',
+                sauce: '無需沾醬，或以一粒海鹽輕提鮮甜，避免蓋過海膽原味。',
+                texture: '極致綿密濃郁，伴隨脆口的有明海苔香氣，層次分明。'
+            },
+            {
+                id: 6,
+                name: '醬漬鮭魚卵軍艦',
+                jpName: 'いくら / Ikura Gunkan',
+                category: 'gunkan',
+                categoryLabel: '軍艦捲',
+                price: 160,
+                emoji: '🟠',
+                bgTone: 'from-red-50 to-white',
+                shortDesc: '粒粒晶瑩剔透，主廚特製鰹魚高湯醬油醃漬。',
+                tags: ['人氣推薦'],
+                origin: '日本北海道・釧路漁港',
+                sauce: '已調味完成，建議直接一口吃下感受爆漿樂趣。',
+                texture: '外皮輕脆、咬下瞬間在口中迸發鹹鮮高湯與海潮香氣。'
+            },
+            {
+                id: 7,
+                name: '炙燒焦糖鮭魚',
+                jpName: '炙りサーモン / Aburi Salmon',
+                category: 'aburi',
+                categoryLabel: '炙燒系列',
+                price: 120,
+                emoji: '🔥',
+                bgTone: 'from-orange-100/60 to-white',
+                shortDesc: '灑上薄薄紅糖以直火炙燒，鹹甜交織香氣四溢。',
+                tags: ['炙燒', '人氣推薦'],
+                origin: '挪威北大西洋鮭魚腹',
+                sauce: '直接品嚐，微焦糖衣與融化魚脂已是最完美調味。',
+                texture: '表層微脆焦香、內裡半熟軟嫩，溫熱且濃郁。'
+            },
+            {
+                id: 8,
+                name: '炙燒星鰻（穴子）',
+                jpName: '炙り穴子 / Aburi Anago',
+                category: 'aburi',
+                categoryLabel: '炙燒系列',
+                price: 140,
+                emoji: '🥢',
+                bgTone: 'from-stone-100 to-white',
+                shortDesc: '慢火燉煮後再炙燒出炭香，brush 上濃厚特製穴子醬。',
+                tags: ['炙燒'],
+                origin: '日本長崎・對馬海域',
+                sauce: '主廚已刷上熬煮多年的甘醇蒲燒醬汁，點綴些許山椒粉更添風味。',
+                texture: '鬆軟綿密，幾乎無需咀嚼便化開在醋飯之間。'
+            },
+            {
+                id: 9,
+                name: '高湯厚燒玉子燒',
+                jpName: '玉子焼き / Tamagoyaki',
+                category: 'nigiri',
+                categoryLabel: '握壽司',
+                price: 70,
+                emoji: '🟨',
+                bgTone: 'from-yellow-50 to-white',
+                shortDesc: '加入柴魚高湯與微量味醂層層煎製，如舒芙蕾般鬆軟。',
+                tags: ['經典'],
+                origin: '台灣在地放牧土雞蛋 / 日本利尻昆布柴魚高湯',
+                sauce: '無需沾醬，適合作為品嚐完生食後的優雅收尾。',
+                texture: '濕潤蓬鬆，蛋香與高湯微甜在口中柔和擴散。'
+            },
+            {
+                id: 10,
+                name: '經典鐵火捲（細捲）',
+                jpName: '鉄火巻き / Tekka Maki',
+                category: 'maki',
+                categoryLabel: '細捲/手捲',
+                price: 110,
+                emoji: '🍘',
+                bgTone: 'from-red-50/70 to-white',
+                shortDesc: '鮪魚赤身與現磨山葵包裹於有明脆海苔中，清爽俐落。',
+                tags: ['經典'],
+                origin: '台灣東港黃鰭鮪魚 / 日本佐賀縣有明海苔',
+                sauce: '海苔側面輕點少許醬油即可入口。',
+                texture: '外脆內軟，鮪魚赤身的微酸與山葵的嗆香非常解膩。'
+            },
+            {
+                id: 11,
+                name: '蔥鮪辛口手捲',
+                jpName: 'ネギトロ手巻き / Negitoro Hand Roll',
+                category: 'maki',
+                categoryLabel: '細捲/手捲',
+                price: 130,
+                emoji: '🌯',
+                bgTone: 'from-emerald-50/60 to-white',
+                shortDesc: '細剁鮪魚泥拌入青蔥與特製七味辣油，香辣開胃。',
+                tags: ['辣味', '人氣推薦'],
+                origin: '黑鮪魚中腹修邊肉 / 宜蘭三星蔥',
+                sauce: '上桌後請立即享用，以保持現烤海苔的極致酥脆度。',
+                texture: '酥脆海苔包裹著滑順鮪魚泥，微辣香氣刺激味蕾。'
+            },
+            {
+                id: 12,
+                name: '富山灣甜蝦',
+                jpName: '甘エビ / Amaebi',
+                category: 'nigiri',
+                categoryLabel: '握壽司',
+                price: 140,
+                emoji: '🦐',
+                bgTone: 'from-pink-50 to-white',
+                shortDesc: '如寶石般透亮的蝦肉，甘甜黏糯的絕妙口感。',
+                tags: ['季節限定'],
+                origin: '日本北陸・富山灣海域',
+                sauce: '佐微量醬油與蝦頭烤製的蝦鹽，風味加倍。',
+                texture: '冰涼軟糯，咀嚼後帶有宛如蜜糖般的天然蝦甜。'
+            }
+        ];
+
+        // 標籤顏色對應表
+        const tagStyles = {
+            '季節限定': 'bg-indigoJp/10 text-indigoJp border-indigoJp/20',
+            '人氣推薦': 'bg-vermilion/10 text-vermilion border-vermilion/20',
+            '炙燒': 'bg-amber-600/10 text-amber-800 border-amber-600/20',
+            '辣味': 'bg-red-700/10 text-red-800 border-red-700/20',
+            '經典': 'bg-sumi/10 text-sumi/80 border-sumi/20'
+        };
+
+        // DOM 元素
+        const menuGrid = document.getElementById('menu-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('sushi-modal');
+        const modalPanel = document.getElementById('modal-panel');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        // 2. 渲染菜單卡片
+        function renderMenu(category = 'all') {
+            menuGrid.innerHTML = '';
+            const filtered = category === 'all' 
+                ? sushiMenu 
+                : sushiMenu.filter(item => item.category === category);
+
+            filtered.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'group bg-white border border-mutedSand rounded-sm overflow-hidden shadow-sm hover:shadow-lg hover:border-indigoJp/30 transition-all duration-300 cursor-pointer flex flex-col animate-fade-up';
+                card.style.animationDelay = `${index * 45}ms`;
+                
+                // 產生標籤 HTML
+                const tagsHtml = item.tags.map(tag => {
+                    const style = tagStyles[tag] || 'bg-washi text-sumi/70 border-mutedSand';
+                    return `<span class="text-[10px] px-2 py-0.5 border rounded-sm font-medium tracking-wider ${style}">${tag}</span>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="relative h-44 bg-gradient-to-b ${item.bgTone} flex items-center justify-center border-b border-mutedSand/60 overflow-hidden">
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+                            ${tagsHtml}
+                        </div>
+                        <span class="text-6xl group-hover:scale-110 transition-transform duration-500 drop-shadow-sm select-none">
+                            ${item.emoji}
+                        </span>
+                        <span class="absolute bottom-2.5 right-3 text-[10px] tracking-[0.2em] text-sumi/40 font-serif">
+                            ${item.categoryLabel}
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-6 flex flex-col flex-grow justify-between space-y-4">
+                        <div>
+                            <div class="flex items-baseline justify-between gap-2 mb-1">
+                                <h3 class="font-serif text-lg font-bold text-indigoJp group-hover:text-vermilion transition-colors tracking-wider">
+                                    ${item.name}
+                                </h3>
+                                <span class="font-serif text-base font-bold text-sumi shrink-0">
+                                    $${item.price}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-sumi/50 tracking-wider mb-3">${item.jpName}</p>
+                            <p class="text-xs sm:text-sm text-sumi/75 leading-relaxed line-clamp-2">
+                                ${item.shortDesc}
+                            </p>
+                        </div>
+                        <div class="pt-2 border-t border-mutedSand/50 flex items-center justify-between text-xs text-indigoJp/80 group-hover:text-vermilion transition-colors">
+                            <span class="tracking-widest font-medium">查看產地與吃法</span>
+                            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openModal(item));
+                menuGrid.appendChild(card);
+            });
+        }
+
+        // 3. 分類按鈕切換邏輯
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 更新按鈕樣式
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-indigoJp', 'text-washi', 'border-indigoJp', 'shadow-sm');
+                    b.classList.add('bg-washi', 'text-sumi/80', 'border-mutedSand');
+                });
+                btn.classList.add('active', 'bg-indigoJp', 'text-washi', 'border-indigoJp', 'shadow-sm');
+                btn.classList.remove('bg-washi', 'text-sumi/80', 'border-mutedSand');
+
+                // 重新渲染菜單
+                renderMenu(btn.dataset.category);
+            });
+        });
+
+        // 4. 開啟與關閉詳情 Modal
+        function openModal(item) {
+            document.getElementById('modal-emoji').textContent = item.emoji;
+            document.getElementById('modal-jp').textContent = item.jpName;
+            document.getElementById('modal-title').textContent = item.name;
+            document.getElementById('modal-price').textContent = `NT$ ${item.price}`;
+            document.getElementById('modal-desc').textContent = item.shortDesc;
+            document.getElementById('modal-origin').textContent = item.origin;
+            document.getElementById('modal-sauce').textContent = item.sauce;
+            document.getElementById('modal-texture').textContent = item.texture;
+
+            const modalTags = document.getElementById('modal-tags');
+            modalTags.innerHTML = item.tags.map(tag => {
+                const style = tagStyles[tag] || 'bg-washi text-sumi/70 border-mutedSand';
+                return `<span class="text-[10px] px-2 py-0.5 border rounded-sm font-medium tracking-wider ${style}">${tag}</span>`;
+            }).join('');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // 觸發動畫
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modalPanel.classList.remove('scale-95');
+                modalPanel.classList.add('scale-100');
+            });
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modalPanel.classList.remove('scale-100');
+            modalPanel.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        // 5. 手機版選單控制
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 初始化渲染
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenu('all');
+        });
+    </script>
+</body>
+</html>
